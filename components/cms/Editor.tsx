@@ -218,8 +218,8 @@ export function Editor({ initial }: { initial: Site }) {
       setMessage(data.error || "Could not publish.");
       return;
     }
-    setMessage(data.published === "github"
-      ? "Published to GitHub. The live site updates when Vercel finishes deploying."
+    setMessage(data.published === "firebase"
+      ? "Saved to Firebase. The live site is using this content now."
       : "Saved. The site is using this content now.");
     router.refresh();
   }

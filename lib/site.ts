@@ -1,5 +1,6 @@
 import { readFile } from "fs/promises";
 import path from "path";
+import { SITE_PATH, siteDb } from "@/lib/firebase";
 
 export type TitlePart = { text: string; em?: boolean; accent?: boolean };
 
@@ -239,6 +240,12 @@ export function parseSite(input: unknown): Site {
 }
 
 export async function getSite(): Promise<Site> {
+  const ref = siteDb().doc(SITE_PATH);
+  const snap = await ref.get();
+  if (snap.exists) return parseSite(snap.data());
+
   const raw = await readFile(CONTENT_FILE, "utf8");
-  return parseSite(JSON.parse(raw));
+  const site = parseSite(JSON.parse(raw));
+  await ref.set(site);
+  return site;
 }

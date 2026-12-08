@@ -6,3 +6,7 @@ node_modules
 out
 .DS_Store
 *.tsbuildinfo
+firebase-debug.log
+firestore-debug.log
+*-sa.json
+service-account*.json
