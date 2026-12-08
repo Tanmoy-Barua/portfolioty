@@ -1,0 +1,380 @@
+{
+  "title": "Tanmoy Barua — Cybersecurity Specialist",
+  "description": "Tanmoy Barua is a cybersecurity specialist and ethical hacker in Los Angeles. He builds secure products and publishes SQL-Sanitizer.",
+  "accent": "#2dfb3b",
+  "background": "#040806",
+  "text": "#a5b49c",
+  "intensity": 1,
+  "year": 2026,
+  "chapters": [
+    {
+      "name": "Prologue"
+    },
+    {
+      "name": "Defense"
+    },
+    {
+      "name": "Work"
+    },
+    {
+      "name": "Record"
+    },
+    {
+      "name": "Fin"
+    }
+  ],
+  "nav": [
+    {
+      "href": "#story",
+      "label": "Approach"
+    },
+    {
+      "href": "#work",
+      "label": "Work"
+    },
+    {
+      "href": "#reel",
+      "label": "Record"
+    },
+    {
+      "href": "#credits",
+      "label": "Contact"
+    }
+  ],
+  "hero": {
+    "scene": "~/tanmoy",
+    "location": "Los Angeles, CA",
+    "availability": "Open for security work",
+    "first": "Tanmoy",
+    "last": "Barua",
+    "tagline": "Cybersecurity specialist and ethical hacker. I find the weak point, then I ship the fix — starting with SQL-Sanitizer.",
+    "portrait": {
+      "photo": "/assets/profile2.jpeg",
+      "cover": "/assets/cartoonprofile.png",
+      "alt": "Portrait of Tanmoy Barua"
+    },
+    "hint": "Move to reveal ↔",
+    "frame": "tty / 001",
+    "talk": "Let's Talk",
+    "primaryLabel": "Get in touch",
+    "primaryHref": "#credits",
+    "secondaryLabel": "See the work",
+    "secondaryHref": "#work"
+  },
+  "roles": [
+    "Cybersecurity Specialist",
+    "Ethical Hacker",
+    "Secure Full-Stack Engineer",
+    "Open-Source Author"
+  ],
+  "manifesto": {
+    "label": "Chapter 01 — Defense",
+    "words": [
+      {
+        "text": "I"
+      },
+      {
+        "text": "look"
+      },
+      {
+        "text": "for"
+      },
+      {
+        "text": "the"
+      },
+      {
+        "text": "break"
+      },
+      {
+        "text": "before",
+        "italic": true
+      },
+      {
+        "text": "an"
+      },
+      {
+        "text": "attacker",
+        "italic": true,
+        "accent": true
+      },
+      {
+        "text": "does"
+      },
+      {
+        "text": "—"
+      },
+      {
+        "text": "then"
+      },
+      {
+        "text": "I"
+      },
+      {
+        "text": "ship"
+      },
+      {
+        "text": "the"
+      },
+      {
+        "text": "patch.",
+        "italic": true
+      },
+      {
+        "text": "SQL-Sanitizer",
+        "italic": true,
+        "accent": true
+      },
+      {
+        "text": "is"
+      },
+      {
+        "text": "that"
+      },
+      {
+        "text": "work"
+      },
+      {
+        "text": "in"
+      },
+      {
+        "text": "public:"
+      },
+      {
+        "text": "untrusted"
+      },
+      {
+        "text": "input,",
+        "italic": true
+      },
+      {
+        "text": "stopped",
+        "italic": true,
+        "accent": true
+      },
+      {
+        "text": "before"
+      },
+      {
+        "text": "it"
+      },
+      {
+        "text": "can"
+      },
+      {
+        "text": "rewrite"
+      },
+      {
+        "text": "a"
+      },
+      {
+        "text": "query."
+      },
+      {
+        "text": "Five"
+      },
+      {
+        "text": "years"
+      },
+      {
+        "text": "on,"
+      },
+      {
+        "text": "I"
+      },
+      {
+        "text": "still"
+      },
+      {
+        "text": "judge"
+      },
+      {
+        "text": "a"
+      },
+      {
+        "text": "system"
+      },
+      {
+        "text": "by"
+      },
+      {
+        "text": "the"
+      },
+      {
+        "text": "secrets",
+        "italic": true,
+        "accent": true
+      },
+      {
+        "text": "it"
+      },
+      {
+        "text": "keeps"
+      },
+      {
+        "text": "and"
+      },
+      {
+        "text": "the"
+      },
+      {
+        "text": "failures"
+      },
+      {
+        "text": "it",
+        "italic": true
+      },
+      {
+        "text": "survives.",
+        "italic": true,
+        "accent": true
+      }
+    ]
+  },
+  "stack": [
+    "JavaScript",
+    "TypeScript",
+    "Node.js",
+    "React",
+    "Next.js",
+    "AWS",
+    "Docker",
+    "PostgreSQL",
+    "MongoDB",
+    "REST API",
+    "Input validation",
+    "Auth",
+    "Git"
+  ],
+  "work": {
+    "label": "Chapter 02 — Selected Work",
+    "title": "Systems I've ",
+    "titleEm": "defended",
+    "hint": "keep scrolling →"
+  },
+  "projects": [
+    {
+      "meta": "Product · Sensitive Data",
+      "title": [
+        {
+          "text": "Debt "
+        },
+        {
+          "text": "Destroyer",
+          "em": true,
+          "accent": true
+        }
+      ],
+      "scale": "lg",
+      "summary": "A personal finance app for balances and payoff. The data is private, so the product is built around what a user should be able to see — and nothing more.",
+      "image": "/assets/debt-destroyer.jpg",
+      "alt": "Debt Destroyer dashboard showing balances and payoff progress"
+    },
+    {
+      "meta": "Open Source · SQL Injection Defense",
+      "title": [
+        {
+          "text": "SQL‑"
+        },
+        {
+          "text": "Sanitizer",
+          "em": true,
+          "accent": true
+        }
+      ],
+      "scale": "lg",
+      "summary": "The lead piece. An open-source guard that cleans untrusted input before it can reach a query. 500+ downloads a week.",
+      "image": "/assets/sql-sanitizer.jpg",
+      "alt": "SQL-Sanitizer code example in an editor",
+      "position": "left top",
+      "link": {
+        "href": "https://www.npmjs.com/~tanmoy_barua",
+        "label": "View on NPM"
+      }
+    },
+    {
+      "meta": "Community · Maintained Surface",
+      "title": [
+        {
+          "text": "California Buddhist "
+        },
+        {
+          "text": "Meditation Center",
+          "em": true
+        }
+      ],
+      "scale": "md",
+      "summary": "The center's public Firebase site. I built it and still maintain it, keeping the surface small and the access deliberate.",
+      "image": "/assets/meditation-center.jpg",
+      "alt": "California Buddhist Meditation Center website homepage"
+    }
+  ],
+  "cta": {
+    "meta": "04 · Open",
+    "title": "Your system, ",
+    "titleEm": "next.",
+    "href": "#credits",
+    "label": "Start a review →"
+  },
+  "reel": {
+    "label": "Chapter 03 — The Record",
+    "title": "Security-minded work at ",
+    "titleEm": "real companies"
+  },
+  "jobs": [
+    {
+      "years": "2023",
+      "yearsEm": "—Now",
+      "role": "Full Stack JavaScript Developer",
+      "place": "MakeUp Coders · Los Angeles, CA",
+      "summary": "Web products on JavaScript and the cloud. I treat input, access, and the paths an attacker would try as part of the build, not a later pass."
+    }
+  ],
+  "stats": [
+    {
+      "to": 500,
+      "decimals": 0,
+      "suffix": "+",
+      "label": "SQL-Sanitizer downloads / week"
+    },
+    {
+      "to": 5,
+      "decimals": 0,
+      "suffix": "",
+      "label": "Years shipping software"
+    },
+    {
+      "to": 3.9,
+      "decimals": 1,
+      "suffix": "",
+      "label": "GPA · M.S. CS, Westcliff"
+    },
+    {
+      "to": 85,
+      "decimals": 0,
+      "suffix": "%",
+      "label": "Code coverage"
+    }
+  ],
+  "contact": {
+    "label": "Final Chapter — Open for security work",
+    "title": "Let's secure ",
+    "titleEm": "something",
+    "email": "tanmoy.b.dev@gmail.com",
+    "links": [
+      {
+        "href": "https://linkedin.com/in/tanmoybarua",
+        "label": "LinkedIn ↗"
+      },
+      {
+        "href": "https://github.com/Tanmoy-Barua",
+        "label": "GitHub ↗"
+      },
+      {
+        "href": "https://www.npmjs.com/~tanmoy_barua",
+        "label": "NPM ↗"
+      }
+    ],
+    "note": "Los Angeles · Ethical hacking, in public",
+    "end": "Fin."
+  }
+}

@@ -3,6 +3,8 @@ import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google"
 import { getSite } from "@/lib/site";
 import "./globals.css";
 
+export const dynamic = "force-dynamic";
+
 const sans = Inter_Tight({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -34,8 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       className={`${sans.variable} ${serif.variable} ${mono.variable}`}
       style={{ ["--accent" as string]: site.accent, ["--bg" as string]: site.background, ["--text" as string]: site.text }}
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

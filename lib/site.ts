@@ -1,3 +1,6 @@
+import { readFile } from "fs/promises";
+import path from "path";
+
 export type TitlePart = { text: string; em?: boolean; accent?: boolean };
 
 export type Site = {
@@ -19,6 +22,12 @@ export type Site = {
     tagline: string;
     portrait: { photo: string; cover: string; alt: string };
     hint: string;
+    frame: string;
+    talk: string;
+    primaryLabel: string;
+    primaryHref: string;
+    secondaryLabel: string;
+    secondaryHref: string;
   };
   roles: string[];
   manifesto: { label: string; words: { text: string; italic?: boolean; accent?: boolean }[] };
@@ -49,182 +58,187 @@ export type Site = {
   };
 };
 
-const site: Site = {
-  title: "Tanmoy Barua — Portfolio",
-  description: "Cinematic portfolio of Tanmoy Barua, a full-stack engineer in Los Angeles.",
-  accent: "#9ED4F5",
-  background: "#06070B",
-  text: "#E8ECF1",
-  intensity: 1,
-  year: 2026,
-  chapters: [
-    { name: "Prologue" },
-    { name: "The Craft" },
-    { name: "Selected Work" },
-    { name: "The Reel" },
-    { name: "Fin" }
-  ],
-  nav: [
-    { href: "#story", label: "Story" },
-    { href: "#work", label: "Work" },
-    { href: "#reel", label: "Experience" },
-    { href: "#credits", label: "Contact" }
-  ],
-  hero: {
-    scene: "Scene 01",
-    location: "Los Angeles, CA",
-    availability: "Available for opportunities",
-    first: "Tanmoy",
-    last: "Barua",
-    tagline: "Five years shipping scalable products with JavaScript, React, Node.js and the cloud. Touch or move — the light follows.",
-    portrait: {
-      photo: "/assets/profile2.jpeg",
-      cover: "/assets/cartoonprofile.png",
-      alt: "Portrait of Tanmoy Barua"
-    },
-    hint: "Move to reveal ↔"
-  },
-  roles: [
-    "Full-Stack Developer",
-    "Software Engineer",
-    "Open-Source Author",
-    "React + Node.js"
-  ],
-  manifesto: {
-    label: "Chapter 01 — The Craft",
-    words: [
-      { text: "I" },
-      { text: "build" },
-      { text: "software" },
-      { text: "the" },
-      { text: "way" },
-      { text: "films", italic: true, accent: true },
-      { text: "get" },
-      { text: "made" },
-      { text: "—" },
-      { text: "frame" },
-      { text: "by" },
-      { text: "frame," },
-      { text: "every" },
-      { text: "cut" },
-      { text: "intentional.", italic: true },
-      { text: "From" },
-      { text: "the" },
-      { text: "database" },
-      { text: "query" },
-      { text: "to" },
-      { text: "the" },
-      { text: "last" },
-      { text: "pixel,", italic: true, accent: true },
-      { text: "I" },
-      { text: "care" },
-      { text: "how" },
-      { text: "it" },
-      { text: "performs," },
-      { text: "how" },
-      { text: "it" },
-      { text: "scales," },
-      { text: "and" },
-      { text: "how" },
-      { text: "it" },
-      { text: "feels.", italic: true, accent: true }
-    ]
-  },
-  stack: [
-    "JavaScript", "TypeScript", "Node.js", "React", "Next.js", "AWS",
-    "Docker", "PostgreSQL", "MongoDB", "GraphQL", "REST API", "Git"
-  ],
-  work: {
-    label: "Chapter 02 — Selected Work",
-    title: "Things I've ",
-    titleEm: "built",
-    hint: "keep scrolling →"
-  },
-  projects: [
-    {
-      meta: "Open Source · NPM",
-      title: [{ text: "SQL\u2011" }, { text: "Sanitizer", em: true, accent: true }],
-      scale: "lg",
-      summary: "Cleans user input before it reaches your queries. 500+ weekly downloads.",
-      image: "/assets/sql-sanitizer.jpg",
-      alt: "SQL-Sanitizer code example in an editor",
-      position: "left top",
-      link: { href: "https://www.npmjs.com/~tanmoy_barua", label: "View on NPM" }
-    },
-    {
-      meta: "Community · Firebase",
-      title: [{ text: "California Buddhist " }, { text: "Meditation Center", em: true }],
-      scale: "md",
-      summary: "Built and maintain the center's Firebase-backed website. [ADD: what it lets visitors do]",
-      image: "/assets/meditation-center.jpg",
-      alt: "California Buddhist Meditation Center website homepage"
-    },
-    {
-      meta: "Product · Personal Finance",
-      title: [{ text: "Debt " }, { text: "Destroyer", em: true, accent: true }],
-      scale: "lg",
-      summary: "A personal finance app for tracking and paying down debt. [ADD: stack + live link]",
-      image: "/assets/debt-destroyer.jpg",
-      alt: "Debt Destroyer dashboard showing balances and payoff progress"
-    }
-  ],
-  cta: {
-    meta: "04 · Coming soon",
-    title: "Your project, ",
-    titleEm: "next.",
-    href: "#credits",
-    label: "Let's talk →"
-  },
-  reel: {
-    label: "Chapter 03 — The Reel",
-    title: "Building products at ",
-    titleEm: "leading companies"
-  },
-  jobs: [
-    {
-      years: "2023",
-      yearsEm: "—Now",
-      role: "Full Stack JavaScript Developer",
-      place: "MakeUp Coders · Los Angeles, CA",
-      summary: "Scalable web applications with modern JavaScript frameworks and cloud technologies."
-    },
-    {
-      years: "2022",
-      yearsEm: "—23",
-      role: "Associate Senior Software Engineer",
-      place: "Coditas Solutions LLP · Bengaluru, India",
-      summary: "Enterprise applications with a focus on performance optimization and code quality."
-    },
-    {
-      years: "2021",
-      yearsEm: "—22",
-      role: "Software Engineer",
-      place: "Nagarro · Gurugram, India",
-      summary: "Full-stack applications using Node.js and React."
-    }
-  ],
-  stats: [
-    { to: 500, decimals: 0, suffix: "+", label: "NPM downloads / week" },
-    { to: 3.9, decimals: 1, suffix: "", label: "GPA · M.S. CS, Westcliff" },
-    { to: 30, decimals: 0, suffix: "%", label: "Performance boost" },
-    { to: 85, decimals: 0, suffix: "%", label: "Code coverage" }
-  ],
-  contact: {
-    label: "Final Chapter — Open to new opportunities",
-    title: "Let's work ",
-    titleEm: "together",
-    email: "tanmoy.b.dev@gmail.com",
-    links: [
-      { href: "https://linkedin.com/in/tanmoybarua", label: "LinkedIn ↗" },
-      { href: "https://github.com/Tanmoy-Barua", label: "GitHub ↗" },
-      { href: "https://www.npmjs.com/~tanmoy_barua", label: "NPM ↗" }
-    ],
-    note: "Rendered live in WebGL · Los Angeles",
-    end: "Fin."
-  }
-};
+export const CONTENT_FILE = path.join(process.cwd(), "content", "site.json");
 
-/** Server entry for page content. Swap the body for a CMS or API fetch. */
+function text(value: unknown, label: string) {
+  if (typeof value !== "string") throw new Error(`${label} must be text.`);
+  return value;
+}
+
+function href(value: unknown, label: string) {
+  const link = text(value, label).trim();
+  if (!/^(https:\/\/|mailto:|#|\/)/.test(link)) throw new Error(`${label} must start with https://, mailto:, #, or /.`);
+  return link;
+}
+
+function media(value: unknown, label: string) {
+  const link = text(value, label).trim();
+  if (!/^(\/|https:\/\/)/.test(link) || link.includes("..")) throw new Error(`${label} must be a site path or https URL.`);
+  return link;
+}
+
+function fallback(value: unknown, fallbackText: string) {
+  return typeof value === "string" && value.trim() ? value.trim() : fallbackText;
+}
+
+function words(value: unknown, label: string) {
+  if (!Array.isArray(value) || value.length === 0) throw new Error(`${label} needs at least one entry.`);
+  return value.map((item, index) => {
+    const word = text(item, `${label} ${index + 1}`).trim();
+    if (!word) throw new Error(`${label} ${index + 1} is empty.`);
+    return word;
+  });
+}
+
+export function parseSite(input: unknown): Site {
+  if (!input || typeof input !== "object") throw new Error("Content must be an object.");
+  const raw = input as Record<string, unknown>;
+  const hero = (raw.hero ?? {}) as Record<string, unknown>;
+  const portrait = (hero.portrait ?? {}) as Record<string, unknown>;
+  const manifesto = (raw.manifesto ?? {}) as Record<string, unknown>;
+  const work = (raw.work ?? {}) as Record<string, unknown>;
+  const cta = (raw.cta ?? {}) as Record<string, unknown>;
+  const reel = (raw.reel ?? {}) as Record<string, unknown>;
+  const contact = (raw.contact ?? {}) as Record<string, unknown>;
+
+  const chapters = Array.isArray(raw.chapters) ? raw.chapters : [];
+  if (chapters.length !== 5) throw new Error("Chapters must be exactly five names.");
+
+  if (!Array.isArray(raw.nav) || raw.nav.length === 0) throw new Error("Navigation needs at least one link.");
+  if (!Array.isArray(raw.projects)) throw new Error("Projects must be a list.");
+  if (!Array.isArray(raw.jobs) || raw.jobs.length === 0) throw new Error("Experience needs at least one job.");
+  if (!Array.isArray(raw.stats) || raw.stats.length === 0) throw new Error("Stats needs at least one number.");
+  if (!Array.isArray(manifesto.words) || manifesto.words.length === 0) throw new Error("The story needs at least one word.");
+  if (!Array.isArray(contact.links) || contact.links.length === 0) throw new Error("Contact needs at least one link.");
+
+  const intensity = Number(raw.intensity);
+  if (!Number.isFinite(intensity) || intensity < 0.4 || intensity > 1.6) throw new Error("Light intensity must be between 0.4 and 1.6.");
+
+  return {
+    title: text(raw.title, "Title").trim(),
+    description: text(raw.description, "Description").trim(),
+    accent: text(raw.accent, "Accent").trim(),
+    background: text(raw.background, "Background").trim(),
+    text: text(raw.text, "Text color").trim(),
+    intensity,
+    year: Number.isFinite(Number(raw.year)) ? Number(raw.year) : new Date().getFullYear(),
+    chapters: chapters.map((chapter, index) => ({ name: text((chapter as { name?: unknown })?.name, `Chapter ${index + 1}`).trim() })),
+    nav: raw.nav.map((item, index) => {
+      const link = item as { href?: unknown; label?: unknown };
+      return { href: href(link.href, `Nav link ${index + 1}`), label: text(link.label, `Nav label ${index + 1}`).trim() };
+    }),
+    hero: {
+      scene: text(hero.scene, "Scene").trim(),
+      location: text(hero.location, "Location").trim(),
+      availability: text(hero.availability, "Availability").trim(),
+      first: text(hero.first, "First name").trim(),
+      last: text(hero.last, "Last name").trim(),
+      tagline: text(hero.tagline, "Tagline").trim(),
+      portrait: {
+        photo: media(portrait.photo, "Portrait photo"),
+        cover: media(portrait.cover, "Portrait cover"),
+        alt: text(portrait.alt, "Portrait description").trim()
+      },
+      hint: text(hero.hint, "Portrait hint").trim(),
+      frame: fallback(hero.frame, "Frame 001"),
+      talk: fallback(hero.talk, "Let's Talk"),
+      primaryLabel: fallback(hero.primaryLabel, "Get in touch"),
+      primaryHref: hero.primaryHref ? href(hero.primaryHref, "Primary button link") : "#credits",
+      secondaryLabel: fallback(hero.secondaryLabel, "Begin the story"),
+      secondaryHref: hero.secondaryHref ? href(hero.secondaryHref, "Secondary button link") : "#story"
+    },
+    roles: words(raw.roles, "Role"),
+    manifesto: {
+      label: text(manifesto.label, "Story label").trim(),
+      words: (manifesto.words as unknown[]).map((word, index) => {
+        const item = (word ?? {}) as { text?: unknown; italic?: unknown; accent?: unknown };
+        const value = text(item.text, `Story word ${index + 1}`);
+        if (!value) throw new Error(`Story word ${index + 1} is empty.`);
+        return { text: value, ...(item.italic ? { italic: true } : {}), ...(item.accent ? { accent: true } : {}) };
+      })
+    },
+    stack: words(raw.stack, "Tech"),
+    work: {
+      label: text(work.label, "Work label").trim(),
+      title: text(work.title, "Work title"),
+      titleEm: text(work.titleEm, "Work emphasis").trim(),
+      hint: text(work.hint, "Work hint").trim()
+    },
+    projects: raw.projects.map((project, index) => {
+      const item = project as Record<string, unknown>;
+      if (!Array.isArray(item.title) || item.title.length === 0) throw new Error(`Project ${index + 1} needs a title.`);
+      const scale = item.scale === "md" ? "md" : "lg";
+      const link = item.link as { href?: unknown; label?: unknown } | undefined;
+      return {
+        meta: text(item.meta, `Project ${index + 1} meta`).trim(),
+        title: item.title.map((part, partIndex) => {
+          const piece = (part ?? {}) as { text?: unknown; em?: unknown; accent?: unknown };
+          return {
+            text: text(piece.text, `Project ${index + 1} title ${partIndex + 1}`),
+            ...(piece.em ? { em: true } : {}),
+            ...(piece.accent ? { accent: true } : {})
+          };
+        }),
+        scale,
+        summary: text(item.summary, `Project ${index + 1} summary`).trim(),
+        image: media(item.image, `Project ${index + 1} image`),
+        alt: text(item.alt, `Project ${index + 1} image description`).trim(),
+        ...(typeof item.position === "string" && item.position.trim() ? { position: item.position.trim() } : {}),
+        ...(link && String(link.href || "").trim()
+          ? { link: { href: href(link.href, `Project ${index + 1} link`), label: text(link.label, `Project ${index + 1} link label`).trim() } }
+          : {})
+      };
+    }),
+    cta: {
+      meta: text(cta.meta, "Closing card label").trim(),
+      title: text(cta.title, "Closing card title"),
+      titleEm: text(cta.titleEm, "Closing card emphasis").trim(),
+      href: href(cta.href, "Closing card link"),
+      label: text(cta.label, "Closing card action").trim()
+    },
+    reel: {
+      label: text(reel.label, "Experience label").trim(),
+      title: text(reel.title, "Experience title"),
+      titleEm: text(reel.titleEm, "Experience emphasis").trim()
+    },
+    jobs: raw.jobs.map((job, index) => {
+      const item = job as Record<string, unknown>;
+      return {
+        years: text(item.years, `Job ${index + 1} year`).trim(),
+        yearsEm: text(item.yearsEm, `Job ${index + 1} year ending`).trim(),
+        role: text(item.role, `Job ${index + 1} role`).trim(),
+        place: text(item.place, `Job ${index + 1} place`).trim(),
+        summary: text(item.summary, `Job ${index + 1} summary`).trim()
+      };
+    }),
+    stats: raw.stats.map((stat, index) => {
+      const item = stat as Record<string, unknown>;
+      const to = Number(item.to);
+      const decimals = Number(item.decimals);
+      if (!Number.isFinite(to)) throw new Error(`Stat ${index + 1} needs a number.`);
+      return {
+        to,
+        decimals: Number.isFinite(decimals) ? decimals : 0,
+        suffix: text(item.suffix ?? "", `Stat ${index + 1} suffix`),
+        label: text(item.label, `Stat ${index + 1} label`).trim()
+      };
+    }),
+    contact: {
+      label: text(contact.label, "Contact label").trim(),
+      title: text(contact.title, "Contact title"),
+      titleEm: text(contact.titleEm, "Contact emphasis").trim(),
+      email: text(contact.email, "Email").trim(),
+      links: (contact.links as unknown[]).map((item, index) => {
+        const link = item as { href?: unknown; label?: unknown };
+        return { href: href(link.href, `Contact link ${index + 1}`), label: text(link.label, `Contact label ${index + 1}`).trim() };
+      }),
+      note: text(contact.note, "Footer note").trim(),
+      end: text(contact.end, "Footer ending").trim()
+    }
+  };
+}
+
 export async function getSite(): Promise<Site> {
-  return site;
+  const raw = await readFile(CONTENT_FILE, "utf8");
+  return parseSite(JSON.parse(raw));
 }

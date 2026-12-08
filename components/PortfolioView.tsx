@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PortfolioEngine } from "@/lib/engine";
 import type { Site, TitlePart } from "@/lib/site";
 
@@ -30,6 +30,43 @@ function Title({ parts }: { parts: TitlePart[] }) {
 
 export function PortfolioView({ site }: { site: Site }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [guard, setGuard] = useState<{ x: number; y: number; key: number } | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const onPointer = (event: PointerEvent) => {
+      const header = rootRef.current?.querySelector("header");
+      if (header && event.target instanceof Node && !header.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const block = (event: MouseEvent) => {
+      event.preventDefault();
+      const noteWidth = 260;
+      const x = Math.min(window.innerWidth - noteWidth / 2 - 12, Math.max(noteWidth / 2 + 12, event.clientX));
+      const y = Math.min(window.innerHeight - 84, Math.max(28, event.clientY));
+      setGuard({ x, y, key: Date.now() });
+    };
+    document.addEventListener("contextmenu", block);
+    return () => document.removeEventListener("contextmenu", block);
+  }, []);
+
+  useEffect(() => {
+    if (!guard) return;
+    const timer = window.setTimeout(() => setGuard(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [guard]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -46,6 +83,89 @@ export function PortfolioView({ site }: { site: Site }) {
     return () => engine.componentWillUnmount();
   }, [site]);
 
+  useEffect(() => {
+    const canvas = rootRef.current?.querySelector<HTMLCanvasElement>(".matrix-rain");
+    if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const glyphs = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF<>/\\|[]{}#$%&*";
+    const size = 13;
+    type Column = { x: number; y: number; speed: number; chars: string[]; flip: number };
+    let columns: Column[] = [];
+    let frame = 0;
+    let last = performance.now();
+    let running = true;
+
+    const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+
+    const layout = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.max(12, Math.floor(w / size));
+      const trail = Math.max(18, Math.ceil(h / size));
+      columns = Array.from({ length: count }, (_, i) => ({
+        x: (i + 0.5) * (w / count),
+        y: Math.random() * h,
+        speed: 140 + Math.random() * 160,
+        chars: Array.from({ length: trail }, glyph),
+        flip: Math.random() * 450
+      }));
+    };
+
+    const draw = (now: number) => {
+      if (!running) return;
+      frame = requestAnimationFrame(draw);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h || !columns.length) return;
+      const box = canvas.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = `600 ${size}px ${getComputedStyle(canvas).fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.shadowColor = "rgba(61,255,138,0.85)";
+      for (const col of columns) {
+        col.y += col.speed * dt;
+        col.flip += dt * 1000;
+        col.chars[0] = glyph();
+        if (col.flip >= 450) {
+          col.flip %= 450;
+          for (let i = 1; i < col.chars.length; i++) if (Math.random() < 0.85) col.chars[i] = glyph();
+        }
+        if (col.y - col.chars.length * size > h) col.y = -size * 2;
+        for (let i = 0; i < col.chars.length; i++) {
+          const y = col.y - i * size;
+          if (y < -size || y > h) continue;
+          const fade = 1 - i / col.chars.length;
+          ctx.shadowBlur = i === 0 ? 12 : 0;
+          ctx.fillStyle = i === 0 ? "rgba(236,255,244,1)" : `rgba(61,255,138,${(0.28 + fade * 0.7).toFixed(3)})`;
+          ctx.fillText(col.chars[i], col.x, y);
+        }
+      }
+      ctx.shadowBlur = 0;
+    };
+
+    layout();
+    const observer = new ResizeObserver(layout);
+    observer.observe(canvas);
+    frame = requestAnimationFrame(draw);
+    return () => {
+      running = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+
   const lastStart = 0.9 + (site.hero.first.length - 1) * 0.06;
   const stack = [...site.stack, ...site.stack];
 
@@ -53,7 +173,7 @@ export function PortfolioView({ site }: { site: Site }) {
     <div
       ref={rootRef}
       data-ref="root"
-      className="root"
+      className="root hack"
       style={{ position: "relative", width: "100%", color: "var(--text)", background: "var(--bg)" }}
     >
       <canvas
@@ -67,10 +187,28 @@ export function PortfolioView({ site }: { site: Site }) {
           height: "100lvh",
           display: "block",
           zIndex: 0,
-          background: "radial-gradient(ellipse at 70% 40%, #1A2429 0%, var(--bg) 65%)"
+          background: "radial-gradient(ellipse at 70% 40%, #0c2418 0%, var(--bg) 65%)"
         }}
       />
-      <div data-ref="prog" aria-hidden="true" style={{ position: "fixed", left: 0, top: 0, height: 2, width: 0, background: "var(--accent)", zIndex: 40 }} />
+      <div className="hack-grid" aria-hidden="true" />
+      <div className="hack-scan" aria-hidden="true" />
+      {guard && (
+        <div key={guard.key} className="rc-guard" role="status">
+          <span className="rc-light" style={{ left: guard.x, top: guard.y }} />
+          <p className="mono rc-note" role="alert" style={{ left: guard.x, top: guard.y }}>
+            <svg className="rc-warn" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 2.5 20h19L12 3z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M12 9.5v5" stroke="currentColor" strokeWidth="1.6" />
+              <circle cx="12" cy="17.2" r="0.9" fill="currentColor" />
+            </svg>
+            <span>
+              <strong>Warning</strong>
+              Don't try that please
+            </span>
+          </p>
+        </div>
+      )}
+      <div data-ref="prog" aria-hidden="true" style={{ position: "fixed", left: 0, top: 0, height: 2, width: 0, background: "var(--accent)", zIndex: 40, boxShadow: "0 0 12px var(--accent)" }} />
 
       <div
         className="mono hud"
@@ -87,7 +225,7 @@ export function PortfolioView({ site }: { site: Site }) {
           fontSize: 11,
           letterSpacing: "0.2em",
           textTransform: "uppercase",
-          color: "rgba(232,236,241,0.6)",
+          color: "color-mix(in srgb, var(--accent) 70%, transparent)",
           pointerEvents: "none"
         }}
       >
@@ -95,25 +233,39 @@ export function PortfolioView({ site }: { site: Site }) {
         <span data-ref="tc">00:00:00:00</span>
       </div>
 
-      <header style={{ position: "sticky", top: 0, zIndex: 30, background: "rgba(6,7,11,0.45)", backdropFilter: "blur(18px)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <nav style={{ maxWidth: 1360, margin: "0 auto", padding: "12px 28px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <a href="#top" className="serif" style={{ fontSize: 30, textDecoration: "none", letterSpacing: "-0.02em" }}>
-            T<span style={{ fontStyle: "italic", color: "var(--accent)" }}>B</span>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, background: "rgba(4,8,6,0.72)", backdropFilter: "blur(18px)", borderBottom: "1px solid color-mix(in srgb, var(--accent) 28%, transparent)" }}>
+        <nav className={`site-nav${menuOpen ? " nav-open" : ""}`} style={{ maxWidth: 1360, margin: "0 auto", padding: "12px 28px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+          <a href="#top" className="mono" onClick={() => setMenuOpen(false)} style={{ fontSize: 18, letterSpacing: "0.12em", textDecoration: "none" }}>
+            <span style={{ color: "var(--accent)" }}>❯</span> TB
           </a>
-          <div className="mono navlinks" style={{ display: "flex", flexWrap: "wrap", gap: 26, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase" }}>
-            {site.nav.map((item) => (
-              <a key={item.href} href={item.href} style={{ textDecoration: "none", padding: "14px 0" }}>
-                {item.label}
-              </a>
-            ))}
+          <div id="site-menu" className="nav-panel">
+            <div className="mono navlinks" style={{ display: "flex", flexWrap: "wrap", gap: 26, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase" }}>
+              {site.nav.map((item) => (
+                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} style={{ textDecoration: "none", padding: "14px 0" }}>
+                  {item.label}
+                </a>
+              ))}
+            </div>
           </div>
-          <a
-            href={`mailto:${site.contact.email}`}
-            className="mag"
-            style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 44, padding: "0 22px", border: "1px solid rgba(232,236,241,0.25)", borderRadius: 999, textDecoration: "none", fontSize: 14, fontWeight: 500 }}
-          >
-            Let&apos;s Talk <span aria-hidden="true">→</span>
-          </a>
+          <div className="nav-actions">
+            <a
+              href={`mailto:${site.contact.email}`}
+              className="mag nav-talk"
+              style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 44, padding: "0 22px", border: "1px solid color-mix(in srgb, var(--accent) 45%, transparent)", borderRadius: 2, textDecoration: "none", fontSize: 13, fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase" }}
+            >
+              {site.hero.talk} <span aria-hidden="true">→</span>
+            </a>
+            <button
+              type="button"
+              className="nav-toggle"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span className="nav-toggle-bars" aria-hidden="true" />
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -138,7 +290,7 @@ export function PortfolioView({ site }: { site: Site }) {
                   <Letters word={site.hero.first} start={0.9} />
                 </span>
                 <br />
-                <span className="mask" style={{ fontStyle: "italic", color: "var(--accent)" }}>
+                <span className="mask" style={{ color: "var(--accent)" }}>
                   <Letters word={site.hero.last} start={lastStart} />
                 </span>
               </h1>
@@ -150,11 +302,11 @@ export function PortfolioView({ site }: { site: Site }) {
                 {site.hero.tagline}
               </p>
               <div className="hfade" style={{ display: "flex", flexWrap: "wrap", gap: 14, pointerEvents: "auto", transitionDelay: "2s" }}>
-                <a href="#credits" className="mag" style={{ display: "inline-flex", alignItems: "center", minHeight: 52, padding: "0 30px", borderRadius: 999, background: "var(--accent)", color: "#0A0A0B", textDecoration: "none", fontWeight: 600, fontSize: 15 }}>
-                  Get in touch
+                <a href={site.hero.primaryHref} className="mag mono" style={{ display: "inline-flex", alignItems: "center", minHeight: 52, padding: "0 22px", borderRadius: 2, background: "var(--accent)", color: "#041208", textDecoration: "none", fontWeight: 600, fontSize: 14, letterSpacing: "0.06em", textTransform: "uppercase", boxShadow: "0 0 24px color-mix(in srgb, var(--accent) 45%, transparent)" }}>
+                  {site.hero.primaryLabel}
                 </a>
-                <a href="#story" className="mag" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 52, padding: "0 30px", borderRadius: 999, border: "1px solid rgba(232,236,241,0.3)", background: "rgba(6,7,11,0.35)", backdropFilter: "blur(10px)", textDecoration: "none", fontWeight: 500, fontSize: 15 }}>
-                  Begin the story <span aria-hidden="true">↓</span>
+                <a href={site.hero.secondaryHref} className="mag mono" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 52, padding: "0 22px", borderRadius: 2, border: "1px solid color-mix(in srgb, var(--accent) 50%, transparent)", background: "rgba(4,8,6,0.55)", backdropFilter: "blur(10px)", textDecoration: "none", fontWeight: 500, fontSize: 14, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                  {site.hero.secondaryLabel} <span aria-hidden="true">↓</span>
                 </a>
               </div>
             </div>
@@ -168,9 +320,10 @@ export function PortfolioView({ site }: { site: Site }) {
                   style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 />
                 <canvas data-ref="revCv" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", touchAction: "pan-y", cursor: "crosshair" }} />
+                <canvas className="mono matrix-rain" aria-hidden="true" />
               </div>
               <figcaption className="mono" style={{ display: "flex", justifyContent: "space-between", marginTop: 12, fontSize: 11, letterSpacing: "0.14em", color: "rgba(232,236,241,0.6)", textTransform: "uppercase" }}>
-                <span>Frame 001</span>
+                <span>{site.hero.frame}</span>
                 <span data-ref="revHint" style={{ color: "var(--accent)" }}>{site.hero.hint}</span>
               </figcaption>
             </figure>
@@ -178,12 +331,12 @@ export function PortfolioView({ site }: { site: Site }) {
         </section>
 
         <section id="story" data-ref="man" data-scene="1" style={{ position: "relative", height: "calc(var(--stage, 900px) * 2.6)" }}>
-          <div style={{ position: "sticky", top: 0, height: "var(--stage, 900px)", display: "flex", alignItems: "center", overflow: "hidden" }}>
-            <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto", padding: "0 28px", boxSizing: "border-box" }}>
-              <div className="mono" style={{ fontSize: 12, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--accent)", marginBottom: 32 }}>
+          <div className="approach-stage" style={{ position: "sticky", top: 0, height: "var(--stage, 900px)", display: "flex", overflow: "hidden" }}>
+            <div className="approach-copy" style={{ width: "100%", maxWidth: 860, margin: "0 auto", padding: "0 28px", boxSizing: "border-box" }}>
+              <div className="mono" style={{ fontSize: 12, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--accent)", marginBottom: 22 }}>
                 {site.manifesto.label}
               </div>
-              <p className="serif" style={{ margin: 0, fontSize: "clamp(34px, 5.2vw, 84px)", lineHeight: 1.04, letterSpacing: "-0.02em" }}>
+              <p className="serif approach-text" style={{ margin: 0 }}>
                 {site.manifesto.words.map((word, i) => (
                   <span
                     key={i}
@@ -198,7 +351,7 @@ export function PortfolioView({ site }: { site: Site }) {
           </div>
         </section>
 
-        <section id="stack" aria-label="Tech stack" style={{ position: "relative", borderTop: "1px solid rgba(255,255,255,0.08)", borderBottom: "1px solid rgba(255,255,255,0.08)", padding: "26px 0", overflow: "hidden", background: "rgba(6,7,11,0.55)", backdropFilter: "blur(12px)" }}>
+        <section id="stack" aria-label="Tech stack" style={{ position: "relative", borderTop: "1px solid color-mix(in srgb, var(--accent) 22%, transparent)", borderBottom: "1px solid color-mix(in srgb, var(--accent) 22%, transparent)", padding: "26px 0", overflow: "hidden", background: "rgba(4,8,6,0.72)", backdropFilter: "blur(12px)" }}>
           <div data-ref="mq" style={{ display: "flex", width: "max-content", gap: 56, willChange: "transform" }}>
             {stack.map((name, i) => (
               <span key={`${name}-${i}`} className="serif mq-item">
@@ -258,8 +411,8 @@ export function PortfolioView({ site }: { site: Site }) {
           </div>
         </section>
 
-        <section id="reel" data-ref="reel" data-scene="3" style={{ position: "relative", background: "rgba(6,7,11,0.6)", backdropFilter: "blur(6px)", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <div style={{ maxWidth: 1240, margin: "0 auto", padding: "140px 28px 120px" }}>
+        <section id="reel" data-ref="reel" data-scene="3" style={{ position: "relative", background: "rgba(4,8,6,0.72)", backdropFilter: "blur(6px)", borderTop: "1px solid color-mix(in srgb, var(--accent) 22%, transparent)" }}>
+          <div className="pad-xl" style={{ maxWidth: 1240, margin: "0 auto", padding: "140px 28px 120px" }}>
             <div className="reveal" style={{ marginBottom: 72 }}>
               <div className="mono" style={{ fontSize: 12, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--accent)", marginBottom: 18 }}>
                 {site.reel.label}
@@ -302,7 +455,7 @@ export function PortfolioView({ site }: { site: Site }) {
         </section>
 
         <section id="credits" data-scene="4" style={{ position: "relative", minHeight: "var(--stage, 900px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          <div style={{ maxWidth: 1100, margin: "0 auto", padding: "140px 28px 60px", boxSizing: "border-box", width: "100%", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 32 }}>
+          <div className="pad-xl" style={{ maxWidth: 1100, margin: "0 auto", padding: "140px 28px 60px", boxSizing: "border-box", width: "100%", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 32 }}>
             <div className="mono reveal" style={{ fontSize: 12, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--accent)" }}>
               {site.contact.label}
             </div>
@@ -310,7 +463,7 @@ export function PortfolioView({ site }: { site: Site }) {
               {site.contact.title}
               <span style={{ fontStyle: "italic", color: "var(--accent)" }}>{site.contact.titleEm}</span>
             </h2>
-            <a href={`mailto:${site.contact.email}`} className="serif reveal" style={{ fontSize: "clamp(26px, 3.2vw, 44px)", textDecoration: "underline", textDecorationThickness: 1, textUnderlineOffset: 10, padding: "8px 0" }}>
+            <a href={`mailto:${site.contact.email}`} className="serif reveal contact-mail" style={{ fontSize: "clamp(22px, 3.2vw, 40px)", textDecoration: "underline", textDecorationThickness: 1, textUnderlineOffset: 10, padding: "8px 0" }}>
               {site.contact.email}
             </a>
             <div className="reveal" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 24 }}>
@@ -320,7 +473,7 @@ export function PortfolioView({ site }: { site: Site }) {
             </div>
           </div>
           <div className="mono" style={{ maxWidth: 1360, width: "100%", margin: "0 auto", padding: "28px 28px 64px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,236,241,0.55)" }}>
-            <span>© {site.year} Tanmoy Barua</span>
+            <span>© {site.year} {site.hero.first} {site.hero.last}</span>
             <span>{site.contact.note}</span>
             <span>{site.contact.end}</span>
           </div>
