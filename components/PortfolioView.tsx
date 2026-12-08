@@ -235,8 +235,8 @@ export function PortfolioView({ site }: { site: Site }) {
 
       <header style={{ position: "sticky", top: 0, zIndex: 30, background: "rgba(4,8,6,0.72)", backdropFilter: "blur(18px)", borderBottom: "1px solid color-mix(in srgb, var(--accent) 28%, transparent)" }}>
         <nav className={`site-nav${menuOpen ? " nav-open" : ""}`} style={{ maxWidth: 1360, margin: "0 auto", padding: "12px 28px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <a href="#top" className="mono" onClick={() => setMenuOpen(false)} style={{ fontSize: 18, letterSpacing: "0.12em", textDecoration: "none" }}>
-            <span style={{ color: "var(--accent)" }}>❯</span> TB
+          <a href="#top" className="brand" onClick={() => setMenuOpen(false)}>
+            <img src="/assets/tb-logo.png" alt="Tanmoy Barua" />
           </a>
           <div id="site-menu" className="nav-panel">
             <div className="mono navlinks" style={{ display: "flex", flexWrap: "wrap", gap: 26, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase" }}>
