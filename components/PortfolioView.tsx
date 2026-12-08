@@ -133,7 +133,6 @@ export function PortfolioView({ site }: { site: Site }) {
       ctx.font = `600 ${size}px ${getComputedStyle(canvas).fontFamily}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.shadowColor = "rgba(61,255,138,0.85)";
       for (const col of columns) {
         col.y += col.speed * dt;
         col.flip += dt * 1000;
@@ -147,8 +146,13 @@ export function PortfolioView({ site }: { site: Site }) {
           const y = col.y - i * size;
           if (y < -size || y > h) continue;
           const fade = 1 - i / col.chars.length;
+          const mix = col.x / w;
+          const red = Math.round(255 + (61 - 255) * mix);
+          const green = Math.round(154 + (255 - 154) * mix);
+          const blue = Math.round(31 + (138 - 31) * mix);
+          ctx.shadowColor = `rgba(${red},${green},${blue},0.85)`;
           ctx.shadowBlur = i === 0 ? 12 : 0;
-          ctx.fillStyle = i === 0 ? "rgba(236,255,244,1)" : `rgba(61,255,138,${(0.28 + fade * 0.7).toFixed(3)})`;
+          ctx.fillStyle = i === 0 ? "rgba(255,248,236,1)" : `rgba(${red},${green},${blue},${(0.28 + fade * 0.7).toFixed(3)})`;
           ctx.fillText(col.chars[i], col.x, y);
         }
       }
@@ -187,7 +191,7 @@ export function PortfolioView({ site }: { site: Site }) {
           height: "100lvh",
           display: "block",
           zIndex: 0,
-          background: "radial-gradient(ellipse at 70% 40%, #0c2418 0%, var(--bg) 65%)"
+          background: "radial-gradient(ellipse at 16% 42%, #2a1608 0%, transparent 58%), radial-gradient(ellipse at 78% 40%, #0c2418 0%, var(--bg) 68%)"
         }}
       />
       <div className="hack-grid" aria-hidden="true" />
@@ -208,7 +212,7 @@ export function PortfolioView({ site }: { site: Site }) {
           </p>
         </div>
       )}
-      <div data-ref="prog" aria-hidden="true" style={{ position: "fixed", left: 0, top: 0, height: 2, width: 0, background: "var(--accent)", zIndex: 40, boxShadow: "0 0 12px var(--accent)" }} />
+      <div data-ref="prog" aria-hidden="true" style={{ position: "fixed", left: 0, top: 0, height: 2, width: 0, background: "var(--logo)", zIndex: 40, boxShadow: "0 0 12px var(--amber)" }} />
 
       <div
         className="mono hud"
@@ -233,7 +237,7 @@ export function PortfolioView({ site }: { site: Site }) {
         <span data-ref="tc">00:00:00:00</span>
       </div>
 
-      <header style={{ position: "sticky", top: 0, zIndex: 30, background: "rgba(4,8,6,0.72)", backdropFilter: "blur(18px)", borderBottom: "1px solid color-mix(in srgb, var(--accent) 28%, transparent)" }}>
+      <header className="site-head" style={{ position: "sticky", top: 0, zIndex: 30, backdropFilter: "blur(18px)" }}>
         <nav className={`site-nav${menuOpen ? " nav-open" : ""}`} style={{ maxWidth: 1360, margin: "0 auto", padding: "12px 28px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
           <a href="#top" className="brand" onClick={() => setMenuOpen(false)}>
             <img src="/assets/tb-logo.png" alt="Tanmoy Barua" />
@@ -281,28 +285,28 @@ export function PortfolioView({ site }: { site: Site }) {
                 <span>{site.hero.scene}</span>
                 <span>{site.hero.location}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "var(--text)" }}>
-                  <span className="dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "#5BD18B" }} />
+                  <span className="dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--logo)" }} />
                   {site.hero.availability}
                 </span>
               </div>
-              <h1 className="serif" style={{ margin: 0, fontSize: "clamp(78px, 13vw, 220px)", lineHeight: 0.86, letterSpacing: "-0.035em", textShadow: "0 10px 60px rgba(0,0,0,0.5)" }}>
+              <h1 className="serif logo-text" style={{ margin: 0, fontSize: "clamp(78px, 13vw, 220px)", lineHeight: 0.86, letterSpacing: "-0.035em" }}>
                 <span className="mask">
                   <Letters word={site.hero.first} start={0.9} />
                 </span>
                 <br />
-                <span className="mask" style={{ color: "var(--accent)" }}>
+                <span className="mask">
                   <Letters word={site.hero.last} start={lastStart} />
                 </span>
               </h1>
-              <div className="mono hfade" style={{ fontSize: "clamp(15px, 1.4vw, 19px)", letterSpacing: "0.06em", color: "var(--accent)", transitionDelay: "1.7s" }}>
-                &gt; <span data-ref="role">{site.roles[0]}</span>
-                <span aria-hidden="true" style={{ display: "inline-block", width: 10, height: "1.1em", marginLeft: 4, verticalAlign: -3, background: "var(--accent)" }} />
+              <div className="mono hfade" style={{ fontSize: "clamp(15px, 1.4vw, 19px)", letterSpacing: "0.06em", color: "var(--amber)", transitionDelay: "1.7s" }}>
+                &gt; <span data-ref="role" className="logo-text">{site.roles[0]}</span>
+                <span aria-hidden="true" style={{ display: "inline-block", width: 10, height: "1.1em", marginLeft: 4, verticalAlign: -3, background: "var(--logo)" }} />
               </div>
               <p className="hfade" style={{ margin: 0, maxWidth: 540, fontSize: "clamp(17px, 1.5vw, 21px)", lineHeight: 1.5, color: "rgba(232,236,241,0.85)", transitionDelay: "1.85s" }}>
                 {site.hero.tagline}
               </p>
               <div className="hfade" style={{ display: "flex", flexWrap: "wrap", gap: 14, pointerEvents: "auto", transitionDelay: "2s" }}>
-                <a href={site.hero.primaryHref} className="mag mono" style={{ display: "inline-flex", alignItems: "center", minHeight: 52, padding: "0 22px", borderRadius: 2, background: "var(--accent)", color: "#041208", textDecoration: "none", fontWeight: 600, fontSize: 14, letterSpacing: "0.06em", textTransform: "uppercase", boxShadow: "0 0 24px color-mix(in srgb, var(--accent) 45%, transparent)" }}>
+                <a href={site.hero.primaryHref} className="mag mono logo-fill" style={{ display: "inline-flex", alignItems: "center", minHeight: 52, padding: "0 22px", borderRadius: 2, textDecoration: "none", fontWeight: 600, fontSize: 14, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                   {site.hero.primaryLabel}
                 </a>
                 <a href={site.hero.secondaryHref} className="mag mono" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 52, padding: "0 22px", borderRadius: 2, border: "1px solid color-mix(in srgb, var(--accent) 50%, transparent)", background: "rgba(4,8,6,0.55)", backdropFilter: "blur(10px)", textDecoration: "none", fontWeight: 500, fontSize: 14, letterSpacing: "0.06em", textTransform: "uppercase" }}>
@@ -424,7 +428,7 @@ export function PortfolioView({ site }: { site: Site }) {
             </div>
             <div data-ref="tl" style={{ position: "relative", paddingLeft: 40 }}>
               <div aria-hidden="true" style={{ position: "absolute", left: 6, top: 0, bottom: 0, width: 2, background: "rgba(232,236,241,0.12)" }} />
-              <div data-ref="line" aria-hidden="true" style={{ position: "absolute", left: 6, top: 0, bottom: 0, width: 2, background: "var(--accent)", transformOrigin: "top", transform: "scaleY(0)", boxShadow: "0 0 18px var(--accent)" }} />
+              <div data-ref="line" aria-hidden="true" style={{ position: "absolute", left: 6, top: 0, bottom: 0, width: 2, background: "linear-gradient(180deg, var(--amber), var(--lime))", transformOrigin: "top", transform: "scaleY(0)", boxShadow: "0 0 18px var(--amber)" }} />
               {site.jobs.map((job) => (
                 <article key={job.role} className="job reveal" style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "12px 48px", padding: "36px 0" }}>
                   <span className="job-dot" aria-hidden="true" />
