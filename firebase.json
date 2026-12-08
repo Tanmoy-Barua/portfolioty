@@ -5,8 +5,5 @@
     "edition": "enterprise",
     "database": "portfolio",
     "location": "us-west1"
-  },
-  "storage": {
-    "rules": "storage.rules"
   }
 }

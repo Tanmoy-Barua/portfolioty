@@ -1,6 +1,6 @@
 # Tanmoy Barua — cinematic portfolio
 
-Next.js site with a small CMS. The public page and `/admin` read site content from Cloud Firestore. Edit that content at `/admin`. New image uploads go to Firebase Storage.
+Next.js site with a small CMS on the Firebase Spark plan. The public page and `/admin` read site content from Cloud Firestore. Edit that content at `/admin`. New image uploads are stored in Firestore too. No billing account and no Firebase Storage bucket.
 
 `content/site.json` is only the seed. The first read copies it into Firestore when that document is empty. After that, Firestore is the live store. Saving does not use GitHub.
 
@@ -19,7 +19,6 @@ Set these in `.env.local` (or `.env`). Do not commit them.
 | `FIREBASE_PROJECT_ID` | Firebase project id |
 | `FIREBASE_CLIENT_EMAIL` | Service account email |
 | `FIREBASE_PRIVATE_KEY` | Service account private key. Keep the `\n` escapes on one line. |
-| `FIREBASE_STORAGE_BUCKET` | Storage bucket, such as `your-project.firebasestorage.app` |
 | `FIREBASE_FIRESTORE_DATABASE` | Named Firestore database. This project uses `portfolio`. |
 
 ```bash
@@ -31,14 +30,15 @@ npm run dev
 
 On Vercel, set the same names for Production. `GITHUB_TOKEN` is not used.
 
-Image uploads need a Firebase Storage bucket. New buckets require the Blaze plan and an open billing account. Until that bucket exists, existing images still load from `public/assets/`, and a new upload returns an error instead of writing to Git.
+Uploaded images have to be 1 MB or smaller because a Firestore document cannot be larger than 1 MB. Images already in `public/assets/` stay there.
 
 ```
 app/page.tsx                  public page
 app/admin/page.tsx            CMS
+app/api/media/[name]/route.ts uploaded images
 content/site.json             seed content, not the live store
 lib/site.ts                   content shape and Firestore read
-lib/cms-store.ts              Firestore save and Storage upload
+lib/cms-store.ts              Firestore save and image upload
 components/PortfolioView.tsx  the design
 lib/engine.js                 WebGL, scroll, portrait reveal
 public/assets/                images already shipped with the site

@@ -1,6 +1,5 @@
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
 
 export const FIRESTORE_DATABASE = process.env.FIREBASE_FIRESTORE_DATABASE || "portfolio";
 export const SITE_PATH = "site/content";
@@ -25,17 +24,10 @@ export function firebaseApp(): App {
   }
   return initializeApp({
     credential: cert({ projectId, clientEmail, privateKey: key }),
-    projectId,
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET
+    projectId
   });
 }
 
 export function siteDb(): Firestore {
   return getFirestore(firebaseApp(), FIRESTORE_DATABASE);
-}
-
-export function assetBucket() {
-  const name = process.env.FIREBASE_STORAGE_BUCKET;
-  if (!name) throw new Error("Set FIREBASE_STORAGE_BUCKET before uploading images.");
-  return getStorage(firebaseApp()).bucket(name);
 }
