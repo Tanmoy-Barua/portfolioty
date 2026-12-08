@@ -24,9 +24,24 @@ async function github(pathname: string, init?: RequestInit) {
 }
 
 async function writeLocal(relativePath: string, data: Buffer | string) {
-  const full = path.join(process.cwd(), relativePath);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, data);
+  if (relativePath === "content/site.json") {
+    await mkdir(path.join(process.cwd(), "content"), { recursive: true });
+    await writeFile(path.join(process.cwd(), "content", "site.json"), data);
+    return;
+  }
+
+  const assetPrefix = "public/assets/";
+  if (relativePath.startsWith(assetPrefix)) {
+    const filename = relativePath.slice(assetPrefix.length);
+    if (!filename || filename.includes("/") || filename.includes("\\") || filename === "." || filename === "..") {
+      throw new Error("Invalid asset path.");
+    }
+    await mkdir(path.join(process.cwd(), "public", "assets"), { recursive: true });
+    await writeFile(path.join(process.cwd(), "public", "assets", filename), data);
+    return;
+  }
+
+  throw new Error("The CMS can only write site content and uploaded assets.");
 }
 
 async function publishFile(relativePath: string, data: Buffer, message: string) {
