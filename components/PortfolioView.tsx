@@ -191,7 +191,7 @@ export function PortfolioView({ site }: { site: Site }) {
           height: "100lvh",
           display: "block",
           zIndex: 0,
-          background: "radial-gradient(ellipse at 16% 42%, #2a1608 0%, transparent 58%), radial-gradient(ellipse at 78% 40%, #0c2418 0%, var(--bg) 68%)"
+          background: "linear-gradient(100deg, #1a0e04 0%, #141806 48%, #04140c 100%)"
         }}
       />
       <div className="hack-grid" aria-hidden="true" />
