@@ -30,7 +30,7 @@ export function LoginForm() {
   return (
     <main className="cms cms-login">
       <form className="cms-card" onSubmit={submit}>
-        <span className="serif cms-mark">TB</span>
+        <img className="cms-logo" src="/assets/tb-logo.png" alt="" />
         <h1>Content studio</h1>
         <p>Edit the portfolio. The public design stays the same.</p>
         <label className="cms-field">

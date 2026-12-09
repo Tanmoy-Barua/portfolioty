@@ -251,7 +251,7 @@ export function Editor({ initial }: { initial: Site }) {
     <main className="cms cms-app">
       <aside ref={sideRef} className={`cms-side${menuOpen ? " nav-open" : ""}`}>
         <div className="cms-brand">
-          <span className="serif">TB</span>
+          <img className="cms-logo" src="/assets/tb-logo.png" alt="" />
           <div>
             <strong>Portfolio</strong>
             <small>Content studio</small>
