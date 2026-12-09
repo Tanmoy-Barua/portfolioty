@@ -104,6 +104,7 @@ function href(value: unknown, label: string) {
 
 function media(value: unknown, label: string) {
   const link = text(value, label, 500).trim();
+  if (!link) return "";
   if (link.includes("..") || /[\u0000-\u0020\\]/.test(link)) fail(`${label} must be a site path or https URL.`);
   if (link.startsWith("https://")) return https(link, label);
   if (/^\/(?!\/)[A-Za-z0-9._~/-]+$/.test(link)) return link;

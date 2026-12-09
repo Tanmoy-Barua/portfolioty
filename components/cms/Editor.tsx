@@ -145,8 +145,9 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
         {value ? <img className="cms-preview" src={value} alt="" /> : null}
         <label className="cms-link">
           Upload
-          <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); }} />
+          <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ""; }} />
         </label>
+        {value ? <button type="button" className="danger" onClick={() => { setError(""); onChange(""); }}>Delete</button> : null}
       </div>
       {error ? <p className="cms-status error">{error}</p> : null}
     </div>

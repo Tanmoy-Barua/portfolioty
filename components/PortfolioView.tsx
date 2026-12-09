@@ -318,7 +318,7 @@ export function PortfolioView({ site }: { site: Site }) {
                 </a>
               </div>
             </div>
-            <figure className="hfade hero-fig" style={{ flex: "0 1 clamp(300px, 34vw, 480px)", maxWidth: 480, margin: 0, pointerEvents: "auto", transitionDelay: "2.1s" }}>
+            {site.hero.portrait.photo ? <figure className="hfade hero-fig" style={{ flex: "0 1 clamp(300px, 34vw, 480px)", maxWidth: 480, margin: 0, pointerEvents: "auto", transitionDelay: "2.1s" }}>
               <div className="tilt feather" style={{ position: "relative", aspectRatio: "4 / 5", overflow: "hidden" }}>
                 <img
                   data-ref="revImg"
@@ -334,7 +334,7 @@ export function PortfolioView({ site }: { site: Site }) {
                 <span>{site.hero.frame}</span>
                 <span data-ref="revHint" style={{ color: "var(--accent)" }}>{site.hero.hint}</span>
               </figcaption>
-            </figure>
+            </figure> : null}
           </div>
         </section>
 
@@ -389,7 +389,7 @@ export function PortfolioView({ site }: { site: Site }) {
             <div data-ref="track" style={{ display: "flex", gap: 32, padding: "0 max(28px, calc((100% - 1360px) / 2 + 28px))", width: "max-content", willChange: "transform" }}>
               {site.projects.map((project, index) => (
                 <article key={project.meta} className="panel tilt card">
-                  <img src={project.image} alt={project.alt} style={project.position ? { objectPosition: project.position } : undefined} />
+                  {project.image ? <img src={project.image} alt={project.alt} style={project.position ? { objectPosition: project.position } : undefined} /> : null}
                   <div className="card-shade" />
                   <div className={`card-copy${project.link ? " split" : ""}`}>
                     <div style={project.link ? { maxWidth: 600 } : undefined}>
