@@ -15,7 +15,8 @@ Set these in `.env.local` (or `.env`). Do not commit them.
 
 | Name | Purpose |
 | --- | --- |
-| `CMS_PASSWORD` | Password for `/admin` |
+| `CMS_PASSWORD` | Password for `/admin`. Use a long random phrase. |
+| `CMS_SECRET` | Optional. Signs the admin session. When unset, the CMS password is the signing key. |
 | `FIREBASE_PROJECT_ID` | Firebase project id |
 | `FIREBASE_CLIENT_EMAIL` | Service account email |
 | `FIREBASE_PRIVATE_KEY` | Service account private key. Keep the `\n` escapes on one line. |

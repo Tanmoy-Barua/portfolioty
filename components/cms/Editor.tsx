@@ -278,7 +278,7 @@ export function Editor({ initial }: { initial: Site }) {
               ))}
             </nav>
             <div className="cms-side-foot">
-              <a className="cms-link" href="/" target="_blank" rel="noreferrer">View site</a>
+              <a className="cms-link" href="/" target="_blank" rel="noopener noreferrer">View site</a>
               <button type="button" onClick={() => void logout()}>Sign out</button>
             </div>
           </div>

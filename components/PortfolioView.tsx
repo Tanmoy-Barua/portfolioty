@@ -8,6 +8,10 @@ function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
+function linkRel(href: string) {
+  return href.startsWith("https://") ? "noopener noreferrer" : undefined;
+}
+
 function Letters({ word, start }: { word: string; start: number }) {
   return word.split("").map((ch, i) => (
     <span key={`${ch}-${i}`} className="ltr" style={{ transitionDelay: `${(start + i * 0.06).toFixed(2)}s` }}>
@@ -245,7 +249,7 @@ export function PortfolioView({ site }: { site: Site }) {
           <div id="site-menu" className="nav-panel">
             <div className="mono navlinks" style={{ display: "flex", flexWrap: "wrap", gap: 26, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase" }}>
               {site.nav.map((item) => (
-                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} style={{ textDecoration: "none", padding: "14px 0" }}>
+                <a key={item.href} href={item.href} rel={linkRel(item.href)} onClick={() => setMenuOpen(false)} style={{ textDecoration: "none", padding: "14px 0" }}>
                   {item.label}
                 </a>
               ))}
@@ -396,14 +400,14 @@ export function PortfolioView({ site }: { site: Site }) {
                       <p className="card-summary" style={project.link ? undefined : { maxWidth: 560 }}>{project.summary}</p>
                     </div>
                     {project.link ? (
-                      <a href={project.link.href} className="mag card-link">
+                      <a href={project.link.href} className="mag card-link" rel={linkRel(project.link.href)}>
                         {project.link.label} <span aria-hidden="true">↗</span>
                       </a>
                     ) : null}
                   </div>
                 </article>
               ))}
-              <a href={site.cta.href} className="panel cta-card">
+              <a href={site.cta.href} className="panel cta-card" rel={linkRel(site.cta.href)}>
                 <span className="mono" style={{ fontSize: 12, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,236,241,0.7)" }}>{site.cta.meta}</span>
                 <span className="serif" style={{ fontSize: "clamp(40px, 4.5vw, 72px)", lineHeight: 0.95, letterSpacing: "-0.03em" }}>
                   {site.cta.title}
@@ -472,7 +476,7 @@ export function PortfolioView({ site }: { site: Site }) {
             </a>
             <div className="reveal" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 24 }}>
               {site.contact.links.map((link) => (
-                <a key={link.href} href={link.href} className="mag pill">{link.label}</a>
+                <a key={link.href} href={link.href} className="mag pill" rel={linkRel(link.href)}>{link.label}</a>
               ))}
             </div>
           </div>
