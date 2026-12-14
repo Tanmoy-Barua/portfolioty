@@ -156,7 +156,7 @@ export function PortfolioView({ site }: { site: Site }) {
           const blue = Math.round(31 + (138 - 31) * mix);
           ctx.shadowColor = `rgba(${red},${green},${blue},0.85)`;
           ctx.shadowBlur = i === 0 ? 12 : 0;
-          ctx.fillStyle = i === 0 ? "rgba(255,248,236,1)" : `rgba(${red},${green},${blue},${(0.28 + fade * 0.7).toFixed(3)})`;
+          ctx.fillStyle = i === 0 ? "rgba(255,248,236,0.28)" : `rgba(${red},${green},${blue},${(0.04 + fade * 0.12).toFixed(3)})`;
           ctx.fillText(col.chars[i], col.x, y);
         }
       }
