@@ -284,7 +284,7 @@ export function PortfolioView({ site }: { site: Site }) {
             className="hero-in"
             style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 1360, margin: "0 auto", padding: "120px 28px 100px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 40, pointerEvents: "none" }}
           >
-            <div style={{ flex: "999 1 560px", minWidth: 0, display: "flex", flexDirection: "column", gap: 26 }}>
+            <div className="hero-copy" style={{ flex: "999 1 560px", minWidth: 0, display: "flex", flexDirection: "column", gap: 26 }}>
               <div className="mono hfade" style={{ display: "flex", flexWrap: "wrap", gap: 22, fontSize: 12, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,236,241,0.75)", transitionDelay: "1.5s" }}>
                 <span>{site.hero.scene}</span>
                 <span>{site.hero.location}</span>
@@ -302,7 +302,7 @@ export function PortfolioView({ site }: { site: Site }) {
                   <Letters word={site.hero.last} start={lastStart} />
                 </span>
               </h1>
-              <div className="mono hfade" style={{ fontSize: "clamp(15px, 1.4vw, 19px)", letterSpacing: "0.06em", color: "var(--amber)", transitionDelay: "1.7s" }}>
+              <div className="mono hfade" style={{ fontSize: "clamp(15px, 1.4vw, 19px)", letterSpacing: "0.06em", color: "var(--text)", transitionDelay: "1.7s" }}>
                 &gt; <span data-ref="role" className="logo-text">{site.roles[0]}</span>
                 <span aria-hidden="true" style={{ display: "inline-block", width: 10, height: "1.1em", marginLeft: 4, verticalAlign: -3, background: "var(--logo)" }} />
               </div>
